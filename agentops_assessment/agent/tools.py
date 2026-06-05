@@ -10,6 +10,7 @@ from agentops_assessment.integrations.exceptions import TransientIntegrationErro
 from agentops_assessment.integrations.oa import OAClient
 from agentops_assessment.integrations.third_party import SupplierRiskClient
 from agentops_assessment.rag.search import KnowledgeIndex
+from agentops_assessment.redaction import redact
 
 ToolCallable = Callable[[dict[str, Any]], dict[str, Any]]
 
@@ -67,9 +68,9 @@ class ToolRegistry:
             self.last_call_attempts[name] = attempts
             try:
                 result = self._tools[name](args)
-                # TODO(candidate/P1): 规范化工具输出，并对敏感字段做脱敏；
-                # vendor_secret、unit_cost_usd 等不得进入 result/events/audit。
-                return result
+                # 工具原始输出可能含 vendor_secret、unit_cost_usd 等敏感字段，
+                # 统一在边界处脱敏，确保不进入 result/events/audit。
+                return redact(result)
             except TransientIntegrationError as exc:
                 last_error = exc
                 continue

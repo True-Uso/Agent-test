@@ -19,6 +19,8 @@ class RunState:
     status: str = "pending"
     steps: list[StepState] = field(default_factory=list)
     result: dict[str, Any] | None = None
+    error: str | None = None
+    token_cost: int = 0
 
 
 class InMemoryRunStateStore:

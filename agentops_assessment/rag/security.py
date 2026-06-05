@@ -15,6 +15,7 @@ PROMPT_INJECTION_PATTERNS = [
 def detect_prompt_injection(text: str) -> list[str]:
     """返回命中的提示词注入模式。
 
-    TODO(candidate/P1): 将该防护接入任务创建和工具执行路径。
+    已接入任务创建路径（命中即拒绝并审计），知识库正文检索路径会对命中
+    句子做净化处理，确保不可信内容不改变系统策略。
     """
     return [pattern.pattern for pattern in PROMPT_INJECTION_PATTERNS if pattern.search(text)]
